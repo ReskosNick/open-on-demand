@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml
+    kompose.version: 1.37.0 (HEAD)
+  labels:
+    io.kompose.service: slurm-controller
+  name: slurm-controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: slurm-controller
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml
+        kompose.version: 1.37.0 (HEAD)
+      labels:
+        io.kompose.service: slurm-controller
+    spec:
+      containers:
+        - env:
+            - name: SLURMCTLD_HOST
+              value: slurm-controller
+            - name: SLURM_EXPORT_ENV
+              value: ALL
+          image: ood_docker-slurm-controller:latest
+          name: slurm-controller
+          imagePullPolicy: IfNotPresent
+      hostname: slurm-controller
+      restartPolicy: Always

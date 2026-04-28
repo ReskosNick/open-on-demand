@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml
+    kompose.version: 1.37.0 (HEAD)
+  labels:
+    io.kompose.service: ldap
+  name: ldap
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: ldap
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml
+        kompose.version: 1.37.0 (HEAD)
+      labels:
+        io.kompose.service: ldap
+    spec:
+      containers:
+        - env:
+            # Explicitly set the listener (your image used LDAP_URLS in compose)
+            - name: SLAPD_SERVICES
+              value: "ldap:///"
+            - name: LDAP_URLS
+              value: "ldap:///"
+            # Neutralize/overwrite compose-style envs the script may read
+            - name: LDAP_PORT
+              value: "389"
+            - name: LDAP_HOST
+              value: "0.0.0.0"
+            # (Optional) some scripts look at LDAP_URI too
+            - name: LDAP_URI
+              value: "ldap:///"
+            - name: LDAP_ADMIN_PASSWORD
+              value: admin
+            - name: LDAP_DOMAIN
+              value: example.org
+            - name: LDAP_ORGANISATION
+              value: Example Inc.
+          image: ood_docker-ldap:latest
+          name: ldap
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 389
+              protocol: TCP
+            - containerPort: 636
+              protocol: TCP
+      restartPolicy: Always
